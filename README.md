@@ -1,21 +1,30 @@
-# Big Order Scanner - Render Ready Package
+# Big Order Scanner - Render Ready
 
-Flask + yfinance web app for scanning uploaded CSV/XLSX ticker lists for high traded-value volume events.
+This package is configured for Render deployment.
 
-## Render deployment
+## Why this fixed package exists
 
-1. Extract this ZIP.
-2. Push the extracted folder to a GitHub repository.
-3. In Render, choose **New +** → **Web Service**.
-4. Connect the GitHub repository.
-5. Use these settings:
+Your Render build was using Python 3.14, which forced pandas to compile from source and failed during C/C++ compilation. This package pins Python to 3.11.9 using `runtime.txt` and `.python-version`, and uses dependency versions with stable prebuilt wheels.
 
-   - Environment: `Python 3`
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 300`
-   - Health check path: `/health`
+## Render settings
 
-You can also deploy using the included `render.yaml` as a Blueprint.
+Build Command:
+
+```bash
+python -m pip install --upgrade pip setuptools wheel && pip install --only-binary=:all: -r requirements.txt
+```
+
+Start Command:
+
+```bash
+gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 300
+```
+
+Health Check Path:
+
+```text
+/health
+```
 
 ## Local run
 
@@ -24,7 +33,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open:
+Then open:
 
 ```text
 http://127.0.0.1:5000
@@ -32,7 +41,5 @@ http://127.0.0.1:5000
 
 ## Notes
 
-- Upload CSV/XLSX/XLS ticker files.
-- Supported ticker formats: `RELIANCE`, `RELIANCE.NS`, `NSE:RELIANCE`.
-- The app scans one ticker/timeframe at a time from the browser so progress, Stop, and Clear work reliably.
-- For very large watchlists, Render is more suitable than Vercel because long-running yfinance scans can exceed serverless limits.
+- For large ticker files, Render free instances may take time to scan because yfinance calls are network-bound.
+- If Render still uses Python 3.14, check that `runtime.txt` is committed at the repository root.
