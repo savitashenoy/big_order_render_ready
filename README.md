@@ -1,17 +1,13 @@
 # Big Order Scanner - Render Ready
 
-This package is configured for Render deployment.
+This package is prepared for Render deployment.
 
-## Why this fixed package exists
-
-Your Render build was using Python 3.14, which forced pandas to compile from source and failed during C/C++ compilation. This package pins Python to 3.11.9 using `runtime.txt` and `.python-version`, and uses dependency versions with stable prebuilt wheels.
-
-## Render settings
+## Render Settings
 
 Build Command:
 
 ```bash
-python -m pip install --upgrade pip setuptools wheel && pip install --only-binary=:all: -r requirements.txt
+python --version && python -m pip install --upgrade pip setuptools wheel && pip install --prefer-binary -r requirements.txt
 ```
 
 Start Command:
@@ -26,20 +22,10 @@ Health Check Path:
 /health
 ```
 
-## Local run
+## Dependency Fix
 
-```bash
-pip install -r requirements.txt
-python app.py
-```
+The previous package pinned `pandas==2.2.2`, which failed on Render when the build environment selected Python 3.14-compatible package candidates. This package uses compatible version ranges and keeps `runtime.txt` plus `.python-version` in the project root.
 
-Then open:
+## Important
 
-```text
-http://127.0.0.1:5000
-```
-
-## Notes
-
-- For large ticker files, Render free instances may take time to scan because yfinance calls are network-bound.
-- If Render still uses Python 3.14, check that `runtime.txt` is committed at the repository root.
+Deploy the contents of this folder as the root of your GitHub repository. The files `runtime.txt`, `requirements.txt`, `app.py`, and `render.yaml` must be in the repo root.
